@@ -28,9 +28,20 @@ class AppViewModel(
 
     @OptIn(ExperimentalPagingApi::class)
     fun getNews(): Flow<PagingData<News>> =
-    // Допишите реализацию метода, используя класс Pager()
-    // Для реализации фабрики используйте newsDatabase
-    // Реализуйте NewsRemoteMediator() используя newsService и newsDatabase
+        Pager(
+            config = PagingConfig(
+                pageSize = 20,
+                enablePlaceholders = false,
+                initialLoadSize = 20
+            ),
+            remoteMediator = NewsRemoteMediator(
+                newsService = newsService,
+                newsDatabase = newsDatabase
+            ),
+            pagingSourceFactory = {
+                newsDatabase.getNewsDao().getNews()
+            }
+        ).flow
 
     fun attachPagingItems(paging: LazyPagingItems<News>?) {
         pagingItems = paging
